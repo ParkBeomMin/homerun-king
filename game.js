@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const H = window.HR;
-  const VERSION = 'v0.18.5 베타';
+  const VERSION = 'v0.19 베타';
   const SAVE_KEY = 'hrk_save_v1';
   const fmt = H.fmt;
   const $ = (id) => document.getElementById(id);
@@ -233,6 +233,28 @@ ${b.e > 0 ? `<text x="78" y="15.5" font-size="8" font-family="Jua,sans-serif" fi
   // ---------- 홈런 더비 전용 화면 (대기실 → 경기 화면 → 결과 → 대기실) ----------
   const lobby = $('derbyLobby');
   let lobbyRank = null;
+  // 이번 주 랭킹 미리보기 (구장 탭 카드·결과창): 1분 동안 재사용
+  const RK = { wk: '', rows: null, at: 0, busy: false };
+  function rkTxt(n) { return window.HRK_LANG === 'en' ? '#' + n : window.HRK_LANG === 'ja' ? n + '位' : n + '위'; }
+  function rkMine() { if (!RK.rows) return -1; return RK.rows.findIndex((r) => r.id === st.devId); }
+  function rkMiniHTML() {
+    if (RK.wk !== H.weekKey() || !RK.rows) return '<div class="small" style="text-align:center;color:#9fb4d6">이번 주 랭킹 불러오는 중...</div>';
+    const rows = RK.rows, me = rkMine(), n = rows.length >= 50 ? '50명+' : rows.length + '명';
+    if (!rows.length) return '<div class="small" style="text-align:center;color:#ffd84a">🏆 이번 주 랭킹이 비어 있어요. 지금 도전하면 바로 1위!</div>';
+    const line = (r, i) => `<div class="ir${r.id === st.devId ? ' me' : ''}"><span>${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} ${st.champ && st.champ.wk === H.prevWeekKey() && st.champ.id === r.id ? '👑' : ''}<span data-notr>${esc(r.name)}</span></span><b>홈런 ${r.hr}</b></div>`;
+    let h = `<div class="small" style="display:flex;justify-content:space-between;color:#9fb4d6"><span>🏆 이번 주 랭킹 TOP 3</span><span>참가 ${n}</span></div>` + rows.slice(0, 3).map(line).join('');
+    h += me >= 3 ? line(rows[me], me) : me < 0 ? '<div class="small" style="text-align:center;color:#ffd84a;margin-top:3px">아직 내 기록이 없어요. 랭킹 도전하면 바로 올라가요!</div>' : '';
+    if (me >= 0) h += `<div class="small" style="text-align:center;color:#4cd97b;margin-top:3px">내 순위 ${rkTxt(me + 1)}${me === 0 ? ' · 이대로면 다음 주 한정 방망이!' : ''}</div>`;
+    return h;
+  }
+  async function rkRefresh(force) {
+    const wk = H.weekKey();
+    if (RK.busy || (!force && RK.wk === wk && Date.now() - RK.at < 60000)) return;
+    RK.busy = true;
+    try { RK.rows = await loadRank(wk, 50); RK.wk = wk; RK.at = Date.now(); } catch (e) { /* 다음에 다시 */ }
+    RK.busy = false;
+    const el = $('rkMini'); if (el) el.innerHTML = rkMiniHTML();
+  }
   // 기본 닉네임: 처음 실행 때 자동으로 만든다(랭킹 등록 때 바로 쓰고, 대기실에서 바꿀 수 있음)
   function genNick() {
     const L = window.HRK_LANG, n = String(Math.floor(1000 + Math.random() * 9000));
@@ -1467,6 +1489,7 @@ ${b.e > 0 ? `<text x="78" y="15.5" font-size="8" font-family="Jua,sans-serif" fi
     dirty = false;
     const y = panel.scrollTop;
     const html = tab === 'batter' ? renderBatter() : tab === 'bats' ? renderBats() : tab === 'shop' ? renderShop() : tab === 'mission' ? renderMission() : renderStadium();
+    if (tab === 'stadium') rkRefresh(false);
     if (html === lastHTML) return;
     lastHTML = html; panel.innerHTML = html;
     panel.scrollTop = y;
@@ -1607,13 +1630,14 @@ ${b.e > 0 ? `<text x="78" y="15.5" font-size="8" font-family="Jua,sans-serif" fi
   }
   function renderStadium() {
     const can = H.canRetire(st), g = H.honorGain(st);
-    let h = `<div class="h">은퇴 <span class="r small">은퇴 ${st.retires || 0}회</span></div><div class="card">
+    let h = `<div class="h">홈런 더비 <span class="r small">${H.derbyMode() === 'time' ? '60초 타임어택' : '10구 승부'} · 주간 랭킹</span></div><div class="card"><div class="small" style="margin-bottom:6px">${H.derbyMode() === 'time' ? '이번 주는 60초 동안 홈런을 최대한 많이! 3개 연속이면 +3초.' : '이번 주는 스트라이크만 오는 10구 동안 홈런을 최대한 많이!'} 매주 방식이 바뀌어요. 오늘 도전권 ${H.derbyLeft(st)}장</div>
+      <div id="rkMini" class="rkmini">${rkMiniHTML()}</div>
+      <button class="btn big" id="derbyBtn">⚾ 홈런 더비 입장 🎟${H.derbyLeft(st)}</button></div>
+<div class="h">은퇴 <span class="r small">은퇴 ${st.retires || 0}회</span></div><div class="card">
       <div class="row" style="justify-content:space-between"><div><div style="font-size:16px;display:flex;align-items:center;gap:4px"><span class="mini">${uiIcon('stat_honor', '🎖')}</span> 명예 ${fmt(st.honor || 0)}</div>
       <div class="small">명예 1점마다 비거리·코인 +${Math.round(H.HONOR_PCT * 100)}% · 지금 x${fmt(H.honorMult(st), 2)}</div></div>
       <button class="btn ${can ? '' : 'gray'}" id="retireBtn" ${can ? '' : 'disabled'}>은퇴하기<span class="cost">${can ? '명예 +' + fmt(g) : '6구장부터'}</span></button></div>
       <div class="small" style="margin-top:6px">${can ? '더 먼 구장까지 갈수록 받는 명예가 커져요. 방망이·젬·보호권은 그대로 남아요.' : '6구장(2군 구장)이 열리면 은퇴할 수 있어요. 은퇴하면 처음부터 다시 시작하지만 명예 보너스로 훨씬 빨리 올라가요.'}</div></div>
-      <div class="h">홈런 더비 <span class="r small">${H.derbyMode() === 'time' ? '60초 타임어택' : '10구 승부'} · 주간 랭킹</span></div><div class="card"><div class="small" style="margin-bottom:6px">${H.derbyMode() === 'time' ? '이번 주는 60초 동안 홈런을 최대한 많이! 3개 연속이면 +3초.' : '이번 주는 스트라이크만 오는 10구 동안 홈런을 최대한 많이!'} 매주 방식이 바뀌어요. 오늘 도전권 ${H.derbyLeft(st)}장</div>
-      <button class="btn big" id="derbyBtn">⚾ 홈런 더비 입장 🎟${H.derbyLeft(st)}</button></div>
       <div class="h">구장</div>`;
     H.STADIUMS.forEach((S, i) => {
       const lock = i > st.maxStadium, cur = i === st.stadium, cl = st.cleared.includes(i);
@@ -2192,6 +2216,7 @@ ${b.e > 0 ? `<text x="78" y="15.5" font-size="8" font-family="Jua,sans-serif" fi
       const r = await submitRank(D.hr, D.best).catch(() => 'fail');
       const el2 = $('rkStat'); if (!el2) return;
       if (r === 'ok') { el2.innerHTML = '🏆 <b data-notr>' + esc(st.nick || '') + '</b> 이름으로 이번 주 랭킹에 등록했어요'; el2.style.color = '#4cd97b'; track('rank_auto', { hr: D.hr }); }
+      if (r === 'ok' || r === 'lower') { await rkRefresh(true); const me = rkMine(), el3 = $('rkStat'); if (me >= 0 && el3) { const p = document.createElement('div'); p.className = 'res'; p.style.cssText = 'font-size:26px;color:#ffd84a;margin-top:4px'; p.textContent = '이번 주 ' + rkTxt(me + 1); el3.after(p); } }
       else if (r === 'lower') { el2.textContent = '🏆 이번 주 더 좋은 기록이 이미 랭킹에 있어요'; el2.style.color = '#ffd84a'; }
       else { el2.textContent = '랭킹 등록에 실패했어요. 다시 눌러 주세요'; el2.style.color = '#ff9a6a'; const b = $('sendRank'); if (b) { b.style.display = ''; b.onclick = sendRk; } }
     };
