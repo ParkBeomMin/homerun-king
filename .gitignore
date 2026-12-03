@@ -1,0 +1,29 @@
+# 비밀값 (절대 커밋 금지)
+*.jks
+*.keystore
+keystore.properties
+keys/
+.env*
+CODES.md
+
+# 빌드 결과와 의존성
+node_modules/
+dist/
+app/www/
+app/android/build/
+app/android/app/build/
+app/android/.gradle/
+app/android/capacitor-cordova-android-plugins/build/
+app/android/local.properties
+app/android/app/src/main/assets/public/
+*.apk
+*.aab
+*.log
+
+# 큰 미디어
+*.mp4
+*.mov
+
+.DS_Store
+.idea/
+google-services.json

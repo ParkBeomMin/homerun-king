@@ -1,0 +1,19 @@
+{
+  "appId": "io.github.parkbeommin.homerunking",
+  "appName": "홈런왕 키우기",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#071629",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "StatusBar": {
+      "overlaysWebView": true,
+      "style": "DARK"
+    },
+    "SystemBars": {
+      "style": "DARK",
+      "insetsHandling": "css"
+    }
+  }
+}
