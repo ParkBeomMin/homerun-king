@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const H = window.HR;
-  const VERSION = 'v0.19 베타';
+  const VERSION = 'v0.19.1 베타';
   const SAVE_KEY = 'hrk_save_v1';
   const fmt = H.fmt;
   const $ = (id) => document.getElementById(id);
@@ -213,7 +213,7 @@ ${b.e > 0 ? `<text x="78" y="15.5" font-size="8" font-family="Jua,sans-serif" fi
 
   function startPitch() {
     G.view = '1p'; G.phase = 'windup'; G.t = 0;
-    G.pitch = H.genPitch(st, Math.random, { strikeOnly: G.mode === 'derby', boss: G.mode === 'boss' });
+    G.pitch = H.genPitch(st, Math.random, { strikeOnly: G.mode === 'derby' || (G.mode === 'normal' && tutManual()), boss: G.mode === 'boss' }); // 튜토리얼 1단계는 스트라이크만
     G.swingT = -1; G.swingQ = null; G.manual = false; G.autoTake = false; G.pendingQ = null;
     G.result = null; G.call = null; G.ballVis = false; G.bfx = null; G.trail = []; G.trail1 = []; G.batTrail = []; G.impact = null; G.launch = null;
     G.sp = H.speedMult(st.stats.speed); G.zoom = 0;
@@ -609,7 +609,8 @@ ${b.e > 0 ? `<text x="78" y="15.5" font-size="8" font-family="Jua,sans-serif" fi
     }
     G.t += dt;
     const now = nowS();
-    const auto = st.auto && now > G.manualUntil && G.mode !== 'derby';
+    // 튜토리얼 1단계(직접 쳐보기) 동안은 자동 스윙을 쉬게 해서, 첫 공부터 탭이 자동 스윙에 묻히지 않게 한다
+    const auto = st.auto && now > G.manualUntil && G.mode !== 'derby' && !tutManual();
     const p = G.pitch;
     if (G.zoom > 0) G.zoom = Math.max(0, G.zoom - dt * 1.6);
 
@@ -2264,6 +2265,7 @@ ${b.e > 0 ? `<text x="78" y="15.5" font-size="8" font-family="Jua,sans-serif" fi
   }
 
   // ---------- 단계 튜토리얼 ----------
+  function tutManual() { return st.tut === 0 || st.tut == null; }
   const TUT = [
     { msg: '공이 존에 들어올 때 화면을 탭해서 직접 쳐보세요!', tab: null, sel: null, done: () => st.manualHits >= 1, rew: { t: 'gems', n: 10 } },
     { msg: '타자 탭에서 힘을 강화해보세요', tab: 'batter', sel: '[data-stat="power"]', done: () => st.stats.power >= 1, rew: { t: 'gems', n: 10 } },
@@ -2421,8 +2423,10 @@ ${b.e > 0 ? `<text x="78" y="15.5" font-size="8" font-family="Jua,sans-serif" fi
     const gifts = [];
     if (appGift) { track('app_gift', {}); gifts.push({ b: appGift, tag: '📱 앱 설치 선물' }); }
     if (betaGift) { track('beta_gift', {}); gifts.push({ b: betaGift, tag: '🧪 베타 감사 선물' }); }
-    if (gifts.length) queueModal(() => welcomeModal(gifts, H.attCan(st)));
-    else if (H.attCan(st)) queueModal(attModal);
+    // 튜토리얼 중(신규)에는 출석 팝업을 띄우지 않는다. 출석은 튜토리얼 5단계(미션 탭)에서 받는다
+    const tutOn = st.tut == null || st.tut < TUT.length;
+    if (gifts.length) queueModal(() => welcomeModal(gifts, H.attCan(st) && !tutOn));
+    else if (H.attCan(st) && !tutOn) queueModal(attModal);
     BGM.start(); VOICE.load(); startIntro();
     if (!gifts.length && !st.layoutAsked && (st.tut == null || st.tut >= TUT.length)) queueModal(layoutAsk);
     if (APPX.promoOn() && st.promoDay !== H.todayKey() && (st.totalHits || 0) >= 30) queueModal(appPromoModal);
