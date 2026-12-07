@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const H = window.HR;
-  const VERSION = 'v0.19.1 베타';
+  const VERSION = 'v0.19.2 베타';
   const SAVE_KEY = 'hrk_save_v1';
   const fmt = H.fmt;
   const $ = (id) => document.getElementById(id);
@@ -2268,8 +2268,8 @@ ${b.e > 0 ? `<text x="78" y="15.5" font-size="8" font-family="Jua,sans-serif" fi
   function tutManual() { return st.tut === 0 || st.tut == null; }
   const TUT = [
     { msg: '공이 존에 들어올 때 화면을 탭해서 직접 쳐보세요!', tab: null, sel: null, done: () => st.manualHits >= 1, rew: { t: 'gems', n: 10 } },
-    { msg: '타자 탭에서 힘을 강화해보세요', tab: 'batter', sel: '[data-stat="power"]', done: () => st.stats.power >= 1, rew: { t: 'gems', n: 10 } },
-    { msg: '방망이 탭에서 강화하기를 눌러보세요', tab: 'bats', sel: '#enhBtn', done: () => st.enhTries >= 1, rew: { t: 'tickets', n: 1 } },
+    { msg: '타자 탭에서 힘을 강화해보세요', tab: 'batter', sel: '[data-stat="power"]', done: () => st.stats.power >= 1, rew: { t: 'gems', n: 10 }, cost: () => H.statCost('power', st.stats.power) },
+    { msg: '방망이 탭에서 강화하기를 눌러보세요', tab: 'bats', sel: '#enhBtn', done: () => st.enhTries >= 1, rew: { t: 'tickets', n: 1 }, cost: () => H.enhCost(H.equipped(st), st) },
     { msg: '상점에서 상자를 열어보세요 (젬이 있어요)', tab: 'shop', sel: '[data-buy="premium"]', done: () => (st.boxOpens || 0) >= 1, rew: { t: 'gems', n: 20 } },
     { msg: '미션 탭에서 출석 보상을 받아보세요', tab: 'mission', sel: '[data-att]', done: () => (st.att && st.att.n >= 1), rew: { t: 'gems', n: 10 } },
   ];
@@ -2285,7 +2285,10 @@ ${b.e > 0 ? `<text x="78" y="15.5" font-size="8" font-family="Jua,sans-serif" fi
       markDirty(); return;
     }
     g.style.display = 'flex'; $('tapHint').style.display = 'none';
-    $('guideTxt').textContent = (st.tut + 1) + '/' + TUT.length + ' ' + T.msg;
+    // 코인이 모자란 단계는 무엇을 기다리는지 보여 준다 (화면을 안 눌러도 자동 타격으로 모인다)
+    const need = T.cost ? T.cost() : 0, wait = need > 0 && st.coins < need;
+    const gt = (st.tut + 1) + '/' + TUT.length + ' ' + T.msg + (wait ? '\n⏳ 코인 모으는 중 ' + fmt(Math.floor(st.coins)) + '/' + fmt(need) + ' · 그냥 두면 자동 타격으로 모여요' : '');
+    if ($('guideTxt').dataset.k !== gt) { $('guideTxt').dataset.k = gt; $('guideTxt').textContent = gt; }
     clearGuideMarks();
     if (T.tab) { const tb = document.querySelector('#tabs [data-t="' + T.tab + '"]'); if (tb && tab !== T.tab) tb.classList.add('gmark'); }
     if (T.sel && tab === T.tab) { const el = panel.querySelector(T.sel); if (el) el.classList.add('gmark'); }
