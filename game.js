@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const H = window.HR;
-  const VERSION = 'v0.19.2 베타';
+  const VERSION = 'v0.19.3 베타';
   const SAVE_KEY = 'hrk_save_v1';
   const fmt = H.fmt;
   const $ = (id) => document.getElementById(id);
@@ -1568,7 +1568,7 @@ ${b.e > 0 ? `<text x="78" y="15.5" font-size="8" font-family="Jua,sans-serif" fi
     for (let g = 0; g < H.GRADES.length; g++) for (const tt of ['power', 'contact', 'luck']) { const got = (st.dex || {})[g + '_' + tt]; h += `<div class="dx ${got ? 'got' : ''}" title="${H.BAT_NAMES[g][tt]}">${batSVG({ g, t: tt, e: 0 })}</div>`; }
     h += `</div><div class="small" style="margin:8px 0 4px;color:#ff8ab5">한정 방망이 (합성·판매 불가, 특성 2개)</div><div class="dex">`;
     for (const k of H.LIMITED_KEYS) { const L = H.LIMITED[k], got = (st.dex || {})['sp_' + k]; h += `<div class="dx ${got ? 'got' : ''}" title="${L.name}">${batSVG({ g: L.g, t: L.t, t2: L.t2, sp: k, e: 0 })}</div>`; }
-    h += `</div><div class="small" style="margin-top:4px">${H.LIMITED_KEYS.map((k) => ((st.dex || {})['sp_' + k] ? '✅ ' : '🔒 ') + H.LIMITED[k].name + ': ' + H.LIMITED[k].how).join('<br>')}</div>`;
+    h += `</div><div class="small" style="margin-top:4px">${H.LIMITED_KEYS.map((k) => { const got = (st.dex || {})['sp_' + k]; return got ? '✅ ' + H.LIMITED[k].name + ': ' + H.LIMITED[k].how : k === 'season' && !H.seasonOn() ? '<span style="opacity:.55">⌛ ' + H.LIMITED[k].name + ': 이벤트 종료</span>' : '🔒 ' + H.LIMITED[k].name + ': ' + H.LIMITED[k].how; }).join('<br>')}</div>`;
     h += `<div class="small" style="margin-top:6px">한 등급의 3종을 모두 모으면 비거리 +5% (최대 +30%). 전설까지 15종이면 코인 +20%, 신화까지 18종이면 +30%, 한정 5종을 다 모으면 +10% 더</div></div>`;
     h += `<div class="h">보유 방망이 <span class="r small">${st.bats.length}/${H.INV_MAX}</span></div><div class="inv">`;
     for (const x of list) {
@@ -1858,7 +1858,7 @@ ${b.e > 0 ? `<text x="78" y="15.5" font-size="8" font-family="Jua,sans-serif" fi
     if (!goldEl && Date.now() >= goldNext && goldOk()) { goldSpawn(); goldNext = Date.now() + (180 + Math.random() * 120) * 1000; }
     if (goldEl && G.mode !== 'normal') { goldEl.remove(); goldEl = null; }
   }, 1000);
-  $('guideSkip').addEventListener('click', () => { st.tut = 99; $('guide').style.display = 'none'; clearGuideMarks(); toast('튜토리얼을 건너뛰었어요'); });
+  $('guideSkip').addEventListener('click', () => { if (st.tut >= TUT.length) { hintOff = true; $('guide').style.display = 'none'; clearGuideMarks(); return; } st.tut = 99; hrAt = Date.now(); $('guide').style.display = 'none'; clearGuideMarks(); toast('튜토리얼을 건너뛰었어요'); });
   // PC: 스페이스바로 스윙
   window.addEventListener('keydown', (e) => { if (e.code === 'Space' && modal.classList.contains('hidden')) { e.preventDefault(); onTap(); } });
   // 아이폰: 웹 진동 API가 없어서 투명 스위치를 탭하게 해 '톡' 햅틱을 낸다
@@ -2276,7 +2276,9 @@ ${b.e > 0 ? `<text x="78" y="15.5" font-size="8" font-family="Jua,sans-serif" fi
   function tutCheck() {
     const g = $('guide'); if (!g) return;
     if (st.tut == null) st.tut = 0;
-    if (st.tut >= TUT.length || $('title').style.display !== 'none') { g.style.display = 'none'; clearGuideMarks(); return; }
+    if ($('title').style.display !== 'none') { g.style.display = 'none'; clearGuideMarks(); return; }
+    if (st.tut >= TUT.length) { skipHint(g); return; }
+    $('guideSkip').textContent = '건너뛰기';
     const T = TUT[st.tut];
     if (T.done()) {
       const r = H.grant(st, T.rew); toast('튜토리얼 ' + (st.tut + 1) + '/' + TUT.length + ' 완료! ' + r.text); SFX.up();
@@ -2292,6 +2294,33 @@ ${b.e > 0 ? `<text x="78" y="15.5" font-size="8" font-family="Jua,sans-serif" fi
     clearGuideMarks();
     if (T.tab) { const tb = document.querySelector('#tabs [data-t="' + T.tab + '"]'); if (tb && tab !== T.tab) tb.classList.add('gmark'); }
     if (T.sel && tab === T.tab) { const el = panel.querySelector(T.sel); if (el) el.classList.add('gmark'); }
+  }
+  // 튜토리얼을 건너뛴 신규에게 한 줄 안내 (저장 형식은 그대로, 조건이 풀리면 저절로 사라짐)
+  // 조건: 건너뛰기(tut 99) + 홈런 200개 미만 + [2구장 이상 열림 또는 마지막 홈런 뒤 60초]
+  //  1) 고급 상자를 연 적 없고 젬 60개 이상이면 → 상점 탭 · 고급 상자 '열기' 버튼 표시
+  //  2) 더 센 방망이를 갖고 있는데 안 끼고 있으면 → 방망이 탭 · 그 방망이 '장착' 버튼 표시
+  //  3) 아니고 강화를 한 번도 안 했으면 → 방망이 탭 · '강화하기' 버튼 표시 (코인이 모자라면 N/필요 표시)
+  //  '닫기'를 누르면 이번 실행 동안은 다시 안 뜸
+  let hintOff = false, hrSeen = -1, hrAt = 0;
+  function skipHintNeed() {
+    if (hintOff || st.tut !== 99 || (st.totalHR || 0) >= 200 || G.mode !== 'normal') return null;
+    const now = Date.now(); if (st.totalHR !== hrSeen) { hrSeen = st.totalHR; hrAt = now; }
+    if (!(st.maxStadium >= 1 || now - hrAt >= 60000)) return null;
+    if (!(st.boxOpens > 0) && st.gems >= H.PREMIUM_GEMS && st.bats.length < H.INV_MAX) return { tab: 'shop', sel: '[data-buy="premium"]', msg: '💡 젬 ' + H.PREMIUM_GEMS + '개로 상점의 고급 상자를 열면 더 센 방망이가 나와요' };
+    const best = st.bats.slice().sort((a, b) => H.batPower(b) - H.batPower(a))[0];
+    if (best && best.id !== st.equip && H.batPower(best) > H.batPower(H.equipped(st)) * 1.05) return { tab: 'bats', sel: '[data-equip="' + best.id + '"]', msg: '💡 방망이 탭에서 더 센 방망이(' + H.batName(best) + ')를 장착하세요' };
+    if (!(st.enhTries > 0)) { const need = H.enhCost(H.equipped(st), st); return { tab: 'bats', sel: '#enhBtn', msg: '💡 방망이 탭에서 강화하면 비거리가 늘어 홈런이 쉬워져요' + (st.coins < need ? '\n⏳ 코인 모으는 중 ' + fmt(Math.floor(st.coins)) + '/' + fmt(need) : '') }; }
+    return null;
+  }
+  function skipHint(g) {
+    const T = skipHintNeed();
+    if (!T) { if (g.style.display !== 'none') { g.style.display = 'none'; clearGuideMarks(); } return; }
+    if (g.style.display === 'none') track('skip_hint', { k: T.tab });
+    g.style.display = 'flex'; $('guideSkip').textContent = '닫기';
+    if ($('guideTxt').dataset.k !== T.msg) { $('guideTxt').dataset.k = T.msg; $('guideTxt').textContent = T.msg; }
+    clearGuideMarks();
+    const tb = document.querySelector('#tabs [data-t="' + T.tab + '"]'); if (tb && tab !== T.tab) tb.classList.add('gmark');
+    if (tab === T.tab) { const el = panel.querySelector(T.sel); if (el) el.classList.add('gmark'); }
   }
   function clearGuideMarks() { document.querySelectorAll('.gmark').forEach((e) => e.classList.remove('gmark')); }
 

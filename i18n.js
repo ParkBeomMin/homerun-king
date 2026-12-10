@@ -314,6 +314,8 @@
     ['🏆 이번 주 랭킹 TOP 3', '🏆 This week\'s TOP 3', '🏆 今週のランキングTOP3'], ['참가', 'Players', '参加'], ['아직 내 기록이 없어요. 랭킹 도전하면 바로 올라가요!', 'No record yet. Do a ranked try to get on the board!', 'まだ記録がありません。ランキング挑戦ですぐ載ります！'],
     ['내 순위', 'My rank', '自分の順位'], [' · 이대로면 다음 주 한정 방망이!', ' · Hold on for a limited bat next week!', '・このままなら来週限定バット！'],
     ['⏳ 코인 모으는 중', '⏳ Collecting coins', '⏳ コイン集め中'], [' · 그냥 두면 자동 타격으로 모여요', ' · Auto batting fills it, just wait', '・放っておけば自動打撃でたまります'],
+    ['개로 상점의 고급 상자를 열면 더 센 방망이가 나와요', ' gems: open a Premium Box in the Shop for a stronger bat', '個でショップの高級ボックスを開けると強いバットが出ます'], ['💡 젬', '💡 You have', '💡 ジェム'],
+    ['💡 방망이 탭에서 강화하면 비거리가 늘어 홈런이 쉬워져요', '💡 Upgrade your bat in the Bats tab to hit farther and homer more', '💡 バットタブで強化すると飛距離が伸びてホームランが打ちやすくなります'], ['이벤트 종료', 'Event ended', 'イベント終了'], ['💡 방망이 탭에서 더 센 방망이(', '💡 Equip your stronger bat (', '💡 バットタブでもっと強いバット（'], [')를 장착하세요', ') in the Bats tab', '）を装備しよう'],
     ['내 닉네임', 'My nickname', 'ニックネーム'], ['✏️ 바꾸기', '✏️ Edit', '✏️ 変更'], ['✏️ 닉네임', '✏️ Nickname', '✏️ ニックネーム'], ['랭킹에 보이는 이름이에요 (10자)', 'Shown on the ranking (10 chars)', 'ランキングに表示される名前です（10文字）'],
 
     ['다음 보상은 내일 이후에 열려요', 'Next reward unlocks on a later day', '次の報酬は明日以降に開きます'], ['베타 보상 받기', 'Claim beta rewards', 'ベータ報酬を受け取る'],
