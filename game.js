@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const H = window.HR;
-  const VERSION = 'v0.19.3 베타';
+  const VERSION = 'v0.19.4 베타';
   const SAVE_KEY = 'hrk_save_v1';
   const fmt = H.fmt;
   const $ = (id) => document.getElementById(id);
@@ -1568,8 +1568,8 @@ ${b.e > 0 ? `<text x="78" y="15.5" font-size="8" font-family="Jua,sans-serif" fi
     for (let g = 0; g < H.GRADES.length; g++) for (const tt of ['power', 'contact', 'luck']) { const got = (st.dex || {})[g + '_' + tt]; h += `<div class="dx ${got ? 'got' : ''}" title="${H.BAT_NAMES[g][tt]}">${batSVG({ g, t: tt, e: 0 })}</div>`; }
     h += `</div><div class="small" style="margin:8px 0 4px;color:#ff8ab5">한정 방망이 (합성·판매 불가, 특성 2개)</div><div class="dex">`;
     for (const k of H.LIMITED_KEYS) { const L = H.LIMITED[k], got = (st.dex || {})['sp_' + k]; h += `<div class="dx ${got ? 'got' : ''}" title="${L.name}">${batSVG({ g: L.g, t: L.t, t2: L.t2, sp: k, e: 0 })}</div>`; }
-    h += `</div><div class="small" style="margin-top:4px">${H.LIMITED_KEYS.map((k) => { const got = (st.dex || {})['sp_' + k]; return got ? '✅ ' + H.LIMITED[k].name + ': ' + H.LIMITED[k].how : k === 'season' && !H.seasonOn() ? '<span style="opacity:.55">⌛ ' + H.LIMITED[k].name + ': 이벤트 종료</span>' : '🔒 ' + H.LIMITED[k].name + ': ' + H.LIMITED[k].how; }).join('<br>')}</div>`;
-    h += `<div class="small" style="margin-top:6px">한 등급의 3종을 모두 모으면 비거리 +5% (최대 +30%). 전설까지 15종이면 코인 +20%, 신화까지 18종이면 +30%, 한정 5종을 다 모으면 +10% 더</div></div>`;
+    h += `</div><div class="small" style="margin-top:4px">${H.LIMITED_KEYS.map((k) => { const got = (st.dex || {})['sp_' + k]; return got ? '✅ ' + H.LIMITED[k].name + ': ' + H.LIMITED[k].how : !H.limitedOn(k) ? '<span style="opacity:.55">⌛ ' + H.LIMITED[k].name + ': 이벤트 종료</span>' : '🔒 ' + H.LIMITED[k].name + ': ' + H.LIMITED[k].how; }).join('<br>')}</div>`;
+    h += `<div class="small" style="margin-top:6px">한 등급의 3종을 모두 모으면 비거리 +5% (최대 +30%). 전설까지 15종이면 코인 +20%, 신화까지 18종이면 +30%, 지금 얻을 수 있는 한정 방망이를 다 모으면 +10% 더</div></div>`;
     h += `<div class="h">보유 방망이 <span class="r small">${st.bats.length}/${H.INV_MAX}</span></div><div class="inv">`;
     for (const x of list) {
       const on = x.id === st.equip, G2 = H.GRADES[x.g];
