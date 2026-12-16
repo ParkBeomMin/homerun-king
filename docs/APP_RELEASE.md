@@ -181,6 +181,13 @@
 - Alpha 새 버전 '24 (0.19.4)', 출시 노트 ko/en/ja. 경고 2개(가독화 파일, 네이티브 디버그 기호)는 기존과 같은 종류.
 - 프로덕션 액세스: 12/12(토) 신청 검토 결과 '추가 테스트 필요'. 검토일부터 테스터 12명 이상으로 14일 더 비공개 테스트해야 재신청 가능(12/16 기준 4일째).
 
+## 2026-12-16 앱 25 (0.19.5) - 앱/웹 구분 계측 app_shell (베르 승인, 앱 반영 상시 승인)
+- 웹 v0.19.5: Capacitor 앱 셸 감지(`Capacitor.isNativePlatform()` → `getPlatform()`, 없으면 `HRK_APP`) → `window.HRK_SHELL`, GA4 사용자 속성·전역 매개변수·config·track 이벤트에 `app_shell`(android/web). 기존 `app_platform` 유지.
+- 같은 작업 폴더에서 다른 세션이 0.19.6(언어별 주소)을 커밋 없이 고치고 있어서, 커밋 ee3f58b를 `git archive`로 깨끗하게 풀어 빌드했다(`workspace/tools/android/build-hrk-clean.sh`). AAB 안 웹 파일이 ee3f58b와 같음을 대조(index.html은 sync-web 주입분만 다름), VERSION v0.19.5, hreflang(0.19.6) 없음.
+- release AAB 14,896,598 B, jar verified, 업로드 키 SHA-256 64:B0:EA…E7:ED. 키 삭제 확인.
+- Play: 24 (0.19.4)는 제출 전이었으므로 Alpha 새 버전 '25 (0.19.5)'로 대체(24는 대체됨 표시). 출시 노트 ko/en/ja(0.19.1~0.19.5 묶음). 경고 2개(기존과 같은 종류). 검토 제출은 Comet 탭을 앞으로 띄워야 해서 회장님 허락 대기.
+- 0.19.6 앱 반영은 versionCode 26부터.
+
 ## 이 레포에서 빌드 (2026-12-03 정리)
 - 준비: JDK 21, Android SDK(compile/target 36, minSdk 24), Node. `cd app && npm ci` (node_modules는 레포에 없음). 처음이면 `npx cap sync android`.
 - 환경: 원래 맥은 build.sh가 /Users/bmpark/.aside/u/0/tools/env.sh 를 읽는다. 다른 기기는 `HRK_ENV=/경로/env.sh` 또는 JAVA_HOME, ANDROID_HOME 을 미리 설정.
