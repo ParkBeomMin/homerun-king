@@ -174,6 +174,13 @@
 - 랭킹 도전 결과창: 자동 등록 뒤 '이번 주 N위' 크게 표시. 언어별 순위 표기 rkTxt(ko N위, en #N, ja N位).
 - 앱 23(0.19) 제출(22=0.18.5 게시 완료).
 
+## 2026-12-16 앱 24 (0.19.4) (회장님 "웹에 반영하면 앱에도 바로", 베르 지시)
+- 웹 0.19.1~0.19.4(튜토리얼 손질, 신규 안내, 기한 지난 이벤트 배트 '이벤트 종료', 도감 한정 보너스 #18)를 앱에 반영. HRK_BETA=true.
+- 처음으로 NAS(Linux x86_64, 프랑키 작업 공간)에서 빌드: Temurin JDK 21.0.13, Android SDK(platform 36, build-tools 36.0.0, 빌드 중 35.0.0 자동 설치). `npx cap sync android` 먼저 필요(capacitor-cordova-android-plugins 생성). 레포의 tools/*.sh·gradlew에 실행 권한이 없어 로컬에서 chmod 후 빌드(커밋 안 함). gradle.properties의 맥 경로는 GRADLE_USER_HOME/gradle.properties로 덮어씀.
+- release AAB 14.9MB, jar verified, 업로드 키 SHA-256 64:B0:EA... 확인. secrets-clean.sh로 키 삭제.
+- Alpha 새 버전 '24 (0.19.4)', 출시 노트 ko/en/ja. 경고 2개(가독화 파일, 네이티브 디버그 기호)는 기존과 같은 종류.
+- 프로덕션 액세스: 12/12(토) 신청 검토 결과 '추가 테스트 필요'. 검토일부터 테스터 12명 이상으로 14일 더 비공개 테스트해야 재신청 가능(12/16 기준 4일째).
+
 ## 이 레포에서 빌드 (2026-12-03 정리)
 - 준비: JDK 21, Android SDK(compile/target 36, minSdk 24), Node. `cd app && npm ci` (node_modules는 레포에 없음). 처음이면 `npx cap sync android`.
 - 환경: 원래 맥은 build.sh가 /Users/bmpark/.aside/u/0/tools/env.sh 를 읽는다. 다른 기기는 `HRK_ENV=/경로/env.sh` 또는 JAVA_HOME, ANDROID_HOME 을 미리 설정.
