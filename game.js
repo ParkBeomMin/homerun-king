@@ -2,14 +2,14 @@
 (function () {
   'use strict';
   const H = window.HR;
-  const VERSION = 'v0.19.4 베타';
+  const VERSION = 'v0.19.5 베타';
   const SAVE_KEY = 'hrk_save_v1';
   const fmt = H.fmt;
   const $ = (id) => document.getElementById(id);
 
   // ---------- 분석 (GA 연결 시 사용) ----------
   function track(name, params) {
-    try { if (window.gtag && window.HRK_GA) window.gtag('event', name, Object.assign({ app_platform: window.HRK_APP === true ? 'android' : 'web' }, params || {})); } catch (e) { /* noop */ }
+    try { if (window.gtag && window.HRK_GA) window.gtag('event', name, Object.assign({ app_platform: window.HRK_APP === true ? 'android' : 'web', app_shell: window.HRK_SHELL || (window.HRK_APP === true ? 'android' : 'web') }, params || {})); } catch (e) { /* noop */ }
   }
 
   // ---------- 저장 ----------
