@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const H = window.HR;
-  const VERSION = 'v0.19.5 베타';
+  const VERSION = 'v0.19.6 베타';
   const SAVE_KEY = 'hrk_save_v1';
   const fmt = H.fmt;
   const $ = (id) => document.getElementById(id);
@@ -1660,7 +1660,7 @@ ${b.e > 0 ? `<text x="78" y="15.5" font-size="8" font-family="Jua,sans-serif" fi
       <button class="btn sm ${st.bgm !== false ? 'green' : 'gray'}" id="bgmBtn">배경음 ${st.bgm !== false ? 'ON' : 'OFF'}</button>
       <button class="btn sm ${st.voice !== false ? 'green' : 'gray'}" id="voiceBtn">음성 ${st.voice !== false ? 'ON' : 'OFF'}</button>
       <button class="btn sm ${st.layout === 'bottom' ? 'green' : 'gray'}" id="layBtn">📱 타석 ${st.layout === 'bottom' ? '아래 (켜짐)' : '아래로'}</button>
-      <button class="btn sm blue" id="langBtn">🌐 ${{ ko: 'English', en: '日本語', ja: '한국어' }[window.HRK_LANG] || 'English'}</button>
+      <button class="btn sm blue" id="langBtn">🌐 <span data-notr>${{ ko: 'English', en: '日本語', ja: '한국어' }[window.HRK_LANG] || 'English'}</span></button>
       <button class="btn sm ${st.sound ? 'green' : 'gray'}" id="sndBtn">사운드 ${st.sound ? 'ON' : 'OFF'}</button>
       <button class="btn sm ${st.vibe !== false ? 'green' : 'gray'}" id="vibBtn">진동 ${st.vibe !== false ? 'ON' : 'OFF'}</button>
       ${fbBtn()}
@@ -2044,7 +2044,11 @@ ${b.e > 0 ? `<text x="78" y="15.5" font-size="8" font-family="Jua,sans-serif" fi
     const c = await makeCard();
     const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.9));
     const file = new File([blob], 'homerun-king.jpg', { type: 'image/jpeg' });
-    const text = '홈런왕 키우기 최고 비거리 ' + H.fmtDist(st.best) + '! 이거 넘길 수 있어? https://parkbeommin.github.io/homerun-king/';
+    // 공유 문구는 화면 번역(tr)을 거치지 않으니 언어별로 직접 만든다 (v0.19.6)
+    const d = H.fmtDist(st.best), gameUrl = 'https://parkbeommin.github.io/homerun-king/' + ({ en: 'en/', ja: 'ja/' }[window.HRK_LANG] || '');
+    const text = window.HRK_LANG === 'ja' ? 'ホームラン王育成の最高飛距離 ' + d + '！これ超えられる？ ' + gameUrl
+      : window.HRK_LANG === 'en' ? 'My best Homerun King distance is ' + d + '! Can you beat it? ' + gameUrl
+      : '홈런왕 키우기 최고 비거리 ' + d + '! 이거 넘길 수 있어? ' + gameUrl;
     track('share_card', { best: Math.round(st.best) });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], text }); return; } catch (e) { if (e && e.name === 'AbortError') return; }

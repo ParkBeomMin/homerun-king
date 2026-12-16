@@ -40,6 +40,7 @@
 2. 앱도 내면 app/android/app/build.gradle versionCode +1, versionName 맞춤
 3. docs/CHANGELOG.md 에 한 줄, 앱이면 docs/APP_RELEASE.md 에 기록
 4. index.html 의 스크립트 `?v=` 쿼리를 새 버전으로 바꾼다
+4-1. `node tools/lang-pages.js` 로 `/ja/`, `/en/` 페이지를 다시 만든다 (index.html 을 고칠 때마다)
 5. sw.js `CACHE` 이름은 그림 캐시를 비워야 할 때만 바꾼다 (현재 hrk-v0.8.6)
 
 ## 반드시 지킬 규칙
