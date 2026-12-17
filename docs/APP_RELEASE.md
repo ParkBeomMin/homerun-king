@@ -192,7 +192,8 @@
 - 웹 v0.19.6(e25c651): `/ja/`·`/en/` 주소, og·hreflang, 일본어 화면 언어 버튼 글자(data-notr), 기록 카드 공유 문구 언어별. 저장 키·광고·밸런스 그대로. 앱 www에는 언어 폴더가 없고 setLang은 같은 주소를 다시 연다.
 - `build-hrk-clean.sh e25c651 26 0.19.6`로 깨끗한 사본 빌드. AAB 안 game.js·i18n.js·core.js가 커밋과 같음, index.html은 sync-web 주입분(HRK_APP, 실 광고 단위, HRK_AD_TEST=false)만 다름.
 - release AAB 14,897,184 B, jar verified, 업로드 키 SHA-256 64:B0:EA…E7:ED. 키 삭제 확인.
-- Play: 25 (0.19.5)는 검토 제출 전이었으므로 Alpha 새 버전 '26 (0.19.6)'로 대체. 출시 노트 ko/en/ja. 경고 2개(기존과 같은 종류). 업데이트 크기 489KB. 검토 제출은 사전 검사 뒤 Comet 탭을 앞으로 띄워야 해서 회장님 허락 대기.
+- Play: 25 (0.19.5)는 검토 제출 전이었으므로 Alpha 새 버전 '26 (0.19.6)'로 대체. 출시 노트 ko/en/ja. 경고 2개(기존과 같은 종류). 업데이트 크기 489KB.
+- 12/17 회장님 "검토제출해"로 탭을 앞으로 띄워 검토 제출. publishing '검토 중인 변경사항', Alpha 트랙 '26 (0.19.6) 검토 중'(25 초안은 대체돼 목록에 없음).
 
 ## 이 레포에서 빌드 (2026-12-03 정리)
 - 준비: JDK 21, Android SDK(compile/target 36, minSdk 24), Node. `cd app && npm ci` (node_modules는 레포에 없음). 처음이면 `npx cap sync android`.
