@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const H = window.HR;
-  const VERSION = 'v0.19.6 베타';
+  const VERSION = 'v0.19.7 베타';
   const SAVE_KEY = 'hrk_save_v1';
   const fmt = H.fmt;
   const $ = (id) => document.getElementById(id);
@@ -488,7 +488,15 @@ ${b.e > 0 ? `<text x="78" y="15.5" font-size="8" font-family="Jua,sans-serif" fi
     sp_boss: { name: '보스 사냥!', flash: '#ff2a2a', cols: ['#ff2a2a', '#8a0000', '#ff7a7a', '#222'], trail: 'smoke', land: 'shock' },
     sp_derby: { name: '챔피언 샷!', flash: '#fff0a0', cols: ['#ffd700', '#ffe98a', '#ffffff', '#f5b800'], trail: 'gold', land: 'crown' },
     sp_season: { name: '개막 축포!', flash: '#ffffff', cols: ['#ff4d6d', '#4d9bff', '#ffd84a', '#4cd97b', '#ffffff'], trail: 'confetti', land: 'fireworks' },
+    sp_xmas: { name: '메리 크리스마스 홈런!', flash: '#ffffff', cols: ['#e8253b', '#2fbf55', '#ffffff', '#ff8a9a', '#9dffb5'], trail: 'snow', land: 'snow' },
   };
+  // 눈송이 (6갈래 선). 크리스마스 배트 꼬리·파티클·착지 효과에 쓴다
+  function drawFlake(x, y, r, rot) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0); ctx.lineWidth = Math.max(1, r * 0.28); ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3, dx = Math.cos(a) * r, dy = Math.sin(a) * r; ctx.moveTo(-dx, -dy); ctx.lineTo(dx, dy); }
+    ctx.stroke(); ctx.restore();
+  }
   function batFx() { const b = H.equipped(st); return b ? BATFX[H.batKey(b)] || null : null; }
   function burstC(x, y, n, cols, sp, life, grav) {
     for (let i = 0; i < n; i++) {
@@ -524,6 +532,7 @@ ${b.e > 0 ? `<text x="78" y="15.5" font-size="8" font-family="Jua,sans-serif" fi
         else ctx.fillStyle = F.cols[i % F.cols.length];
         ctx.beginPath();
         if (F.trail === 'confetti') { ctx.save(); ctx.translate(x, y + Math.sin(tm * 9 + i) * bs); ctx.rotate(i + tm * 5); ctx.fillRect(-r, -r / 2, r * 2, r); ctx.restore(); }
+        else if (F.trail === 'snow') { ctx.strokeStyle = F.cols[i % 3]; drawFlake(x, y + Math.sin(tm * 6 + i) * bs * 0.8, r * 1.3, i * 0.5 + tm * 2); }
         else ctx.arc(x, y + (F.trail === 'fire' ? -Math.random() * bs * 0.6 : 0), r, 0, 7);
         ctx.fill();
       }
@@ -537,7 +546,7 @@ ${b.e > 0 ? `<text x="78" y="15.5" font-size="8" font-family="Jua,sans-serif" fi
   function fxTrailParticles(F, x, y) {
     if (Math.random() < 0.5) return;
     const c = F.cols[(Math.random() * F.cols.length) | 0];
-    G.fx.push({ x: x + (Math.random() - 0.5) * 6, y: y + (Math.random() - 0.5) * 6, vx: (Math.random() - 0.5) * 40, vy: F.trail === 'fire' ? -30 - Math.random() * 40 : (Math.random() - 0.5) * 40, life: 0.5, t: 0, c, r: 1.5 + Math.random() * 2.5, ng: true, conf: F.trail === 'confetti', rot: Math.random() * 6 });
+    G.fx.push({ x: x + (Math.random() - 0.5) * 6, y: y + (Math.random() - 0.5) * 6, vx: (Math.random() - 0.5) * 40, vy: F.trail === 'fire' ? -30 - Math.random() * 40 : (Math.random() - 0.5) * 40, life: 0.5, t: 0, c, r: 1.5 + Math.random() * 2.5, ng: true, conf: F.trail === 'confetti', flake: F.trail === 'snow', rot: Math.random() * 6 });
   }
   function fxLand(F, x, y) {
     popText(F.name, F.cols[0], 30, false, 0.15);
@@ -546,6 +555,11 @@ ${b.e > 0 ? `<text x="78" y="15.5" font-size="8" font-family="Jua,sans-serif" fi
     else if (F.land === 'rainbow') { G.rainbow = 2.4; burstC(x, y, 60, F.cols, 330, 1, true); ring(x, y, '#ffe14d', 120, 0.5, 6); }
     else if (F.land === 'shock') { G.flash = 0.45; G.flashC = '#ff2a2a'; G.shake = 0.6; ring(x, y, '#ff2a2a', 220, 0.6, 12); ring(x, y, '#1a0000', 150, 0.5, 8); burstC(x, y, 50, F.cols, 380, 0.8, true); vib([80, 30, 120]); }
     else if (F.land === 'crown') { G.crown = 1.8; for (let i = 0; i < 80; i++) G.fx.push({ x: Math.random() * W, y: -10 - Math.random() * 60, vx: (Math.random() - 0.5) * 60, vy: 70 + Math.random() * 120, life: 2 + Math.random(), t: 0, c: F.cols[i % 4], r: 3 + Math.random() * 2, conf: true, rot: Math.random() * 6 }); }
+    else if (F.land === 'snow') {
+      G.flash = 0.35; G.flashC = '#ffffff'; burstC(x, y, 50, F.cols, 300, 0.9, true); ring(x, y, '#e8253b', 120, 0.5, 6); ring(x, y, '#2fbf55', 80, 0.45, 5);
+      for (let i = 0; i < 70; i++) G.fx.push({ x: Math.random() * W, y: -10 - Math.random() * 80, vx: (Math.random() - 0.5) * 40, vy: 45 + Math.random() * 70, life: 2.2 + Math.random(), t: 0, c: i % 4 ? '#ffffff' : F.cols[(i >> 2) % 2], r: 3 + Math.random() * 3, ng: true, flake: true, rot: Math.random() * 6 });
+      for (let k = 0; k < 3; k++) setTimeout(() => { const fx2 = W * (0.2 + Math.random() * 0.6), fy = Hh * (0.12 + Math.random() * 0.25); burstC(fx2, fy, 40, [F.cols[k % 2], '#fff'], 240, 1.1, true); ring(fx2, fy, F.cols[k % 2], 70, 0.5, 3); }, 150 + k * 280);
+    }
     else if (F.land === 'fireworks') {
       for (let k = 0; k < 4; k++) setTimeout(() => { const fx2 = W * (0.2 + Math.random() * 0.6), fy = Hh * (0.12 + Math.random() * 0.25); burstC(fx2, fy, 46, [F.cols[k % F.cols.length], '#fff'], 260, 1.1, true); ring(fx2, fy, F.cols[k % F.cols.length], 70, 0.5, 3); SFX.crack && k % 2 === 0 && SFX.coin(); }, 120 + k * 260);
     }
@@ -589,7 +603,7 @@ ${b.e > 0 ? `<text x="78" y="15.5" font-size="8" font-family="Jua,sans-serif" fi
     if (G.cut > 0) G.cut -= rdt * 3;
     if (G.shake > 0) G.shake -= rdt;
     if (G.impact) G.impact.t += rdt;
-    for (const p of G.fx) { p.t += rdt; p.x += p.vx * rdt; p.y += p.vy * rdt; if (p.conf) p.rot += rdt * 6; else if (!p.ng) p.vy += 300 * rdt; else p.vy += 60 * rdt; }
+    for (const p of G.fx) { p.t += rdt; p.x += p.vx * rdt; p.y += p.vy * rdt; if (p.flake) p.rot += rdt * 2; else if (p.conf) p.rot += rdt * 6; else if (!p.ng) p.vy += 300 * rdt; else p.vy += 60 * rdt; }
     G.fx = G.fx.filter((p) => p.t < p.life);
     for (const R of G.rings) R.t += rdt; G.rings = G.rings.filter((R) => R.t < R.life);
     if (G.rainbow > 0) G.rainbow -= rdt; if (G.aurora > 0) G.aurora -= rdt; if (G.crown > 0) G.crown -= rdt;
@@ -690,7 +704,8 @@ ${b.e > 0 ? `<text x="78" y="15.5" font-size="8" font-family="Jua,sans-serif" fi
     // 파티클
     for (const p of G.fx) {
       ctx.globalAlpha = Math.max(0, 1 - p.t / p.life); ctx.fillStyle = p.c;
-      if (p.conf) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); ctx.restore(); }
+      if (p.flake) { ctx.strokeStyle = p.c; drawFlake(p.x, p.y, p.r * 1.4, p.rot); }
+      else if (p.conf) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); ctx.restore(); }
       else { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
     }
     ctx.globalAlpha = 1;
@@ -1458,7 +1473,10 @@ ${b.e > 0 ? `<text x="78" y="15.5" font-size="8" font-family="Jua,sans-serif" fi
     $('cps').textContent = '자동 초당 ' + fmt(lastCPS) + ' · 직접 치면 +20%';
     $('feverTag').style.display = feverOn() ? 'inline-block' : 'none';
     const bb = $('boostBtn'); if (bb) { const on = APPX.adOn(), bl = boostLeft(), left = H.adLeft(st, 'boost'); bb.style.display = on && (bl > 0 || left > 0) ? '' : 'none'; bb.disabled = bl > 0; bb.textContent = bl > 0 ? 'x2 ' + Math.floor(bl / 60) + ':' + String(Math.floor(bl % 60)).padStart(2, '0') : '📺 5분 x2'; }
-    $('wkTag').style.display = H.isWeekend() ? 'inline-block' : 'none';
+    // 이벤트 코인 2배 표시 (주말 또는 크리스마스 12/24~25). 겹쳐도 2배
+    const wt = $('wkTag'), wk = H.xmasCoinDay() ? 'x' : H.isWeekend() ? 'w' : '';
+    if (wt.dataset.k !== wk) { wt.dataset.k = wk; wt.textContent = wk === 'x' ? '크리스마스 코인 x2' : '주말 코인 x2'; }
+    wt.style.display = wk ? 'inline-block' : 'none';
     tutCheck();
     // 탭 알림 점
     const dots = document.querySelectorAll('#tabs .dot');
@@ -2001,7 +2019,8 @@ ${b.e > 0 ? `<text x="78" y="15.5" font-size="8" font-family="Jua,sans-serif" fi
     let g2 = null; if (double) { H.adUse(st, 'att2'); g2 = H.grant(st, H.ATT[day]); }
     toast(g.text + (g2 ? ' x2' : '') + ' 받았어요');
     [g.bat, g2 && g2.bat].filter(Boolean).forEach((b) => queueModal(() => revealModal(b, '고급 상자 오픈!')));
-    if (g.bat && g.bat.sp) track('limited', { sp: 'season' });
+    // 기간 한정 출석 방망이 (크리스마스 등): 실제 sp 로 계측
+    (g.lim || []).forEach((b) => { track('limited', { sp: b.sp }); queueModal(() => revealModal(b, '🎉 한정 방망이 획득!')); });
     save(); updateHUD(); renderPanel();
   }
 
@@ -2448,8 +2467,21 @@ ${b.e > 0 ? `<text x="78" y="15.5" font-size="8" font-family="Jua,sans-serif" fi
   updateHUD(); renderPanel();
   const pendingOff = had ? H.offlineReward(st, Date.now()) : null;
   // 타이틀 화면: 탭하면 시작 (사운드도 이때 켜짐)
+  // 크리스마스 이벤트 기간에만 타이틀에 눈 + 안내 한 줄 (기간 밖이면 아무것도 안 붙인다)
+  function xmasTitle(title) {
+    if (!H.xmasOn()) return;
+    const sn = document.createElement('div'); sn.className = 'tsnow'; sn.setAttribute('aria-hidden', 'true');
+    let h = '';
+    for (let i = 0; i < 36; i++) { const sz = 3 + Math.random() * 5; h += `<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${sz.toFixed(1)}px;height:${sz.toFixed(1)}px;opacity:${(0.5 + Math.random() * 0.45).toFixed(2)};animation-duration:${(6 + Math.random() * 7).toFixed(1)}s;animation-delay:-${(Math.random() * 12).toFixed(1)}s;--dx:${((Math.random() - 0.5) * 60).toFixed(0)}px"></i>`; }
+    sn.innerHTML = h; title.insertBefore(sn, title.firstChild);
+    const n = H.xmasDaysLeft(), got = H.hasLimited(st, 'xmas');
+    const ev = document.createElement('div'); ev.className = 'tevent'; ev.id = 'tEvent';
+    ev.textContent = '크리스마스 이벤트 ' + (n <= 1 ? '오늘 마감' : n + '일 남음') + (got ? ', 크리스마스 배트 획득 완료' : ', 출석 ' + H.xmasAttOf(st) + '/' + H.XMAS_ATT);
+    const tap = title.querySelector('.ttap'); title.insertBefore(ev, tap);
+  }
   const title = $('title');
   $('tVer').textContent = VERSION;
+  xmasTitle(title);
   if (APPX.promoOn()) { const tp = document.createElement('div'); tp.className = 'tpromo'; tp.textContent = '📱 안드로이드 앱 출시! 앱에서 시작하면 한정 방망이 선물'; title.appendChild(tp); }
   title.addEventListener('pointerdown', () => {
     if (title.classList.contains('out')) return;

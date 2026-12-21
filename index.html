@@ -192,6 +192,10 @@ body.ad-on #tabs{padding-bottom:0}
 body.ad-on #app.swap #fieldWrap{margin-bottom:0}
 #boostBtn{padding:6px 8px;font-size:12px;background:#2a8a4a}
 #boostBtn:disabled{opacity:1;background:#ff8a1f;color:#3a1600}
+.tsnow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.tsnow i{position:absolute;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(255,255,255,.8);animation:tsnowf linear infinite}
+@keyframes tsnowf{from{transform:translate(0,0)}to{transform:translate(var(--dx),105vh)}}
+.tevent{position:relative;max-width:92%;font-size:14px;color:#fff;text-align:center;background:rgba(12,52,32,.78);border:2px solid #e8253b;box-shadow:0 0 0 2px #fff inset;border-radius:14px;padding:6px 14px}
 .tpromo{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(10px,env(safe-area-inset-bottom)) + 22px);width:max-content;max-width:92%;font-size:13px;color:#4dfff0;background:rgba(0,0,0,.45);border-radius:12px;padding:5px 12px}
 .apppromo{border:2px solid #4dfff0}
 html.in-app #hud{padding-top:max(8px,env(safe-area-inset-top),var(--safe-area-inset-top,0px))}
@@ -278,9 +282,9 @@ window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(argu
 <div id="title"><div class="tlogo"><img id="tEmblem" src="assets/ui/emblem.webp" alt="" onerror="this.style.display='none'"><h1>홈런왕<br><span>키우기</span></h1></div><div class="ttap">화면을 탭해서 시작</div><div class="tver" id="tVer"></div></div>
 <div id="derbyLobby"></div>
 <div id="modal" class="hidden"></div>
-<script src="i18n.js?v=0.19.6"></script>
-<script src="app.js?v=0.19.6"></script>
-<script src="core.js?v=0.19.6"></script>
-<script src="game.js?v=0.19.6"></script>
+<script src="i18n.js?v=0.19.7"></script>
+<script src="app.js?v=0.19.7"></script>
+<script src="core.js?v=0.19.7"></script>
+<script src="game.js?v=0.19.7"></script>
 </body>
 </html>

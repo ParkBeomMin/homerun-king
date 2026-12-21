@@ -329,6 +329,11 @@
 
     ['다음 보상은 내일 이후에 열려요', 'Next reward unlocks on a later day', '次の報酬は明日以降に開きます'], ['베타 보상 받기', 'Claim beta rewards', 'ベータ報酬を受け取る'],
     ['일째 / 14일', ' days / 14', '日目 / 14日'], ['참여', 'Joined', '参加'],
+    // 크리스마스 이벤트 (v0.19.7)
+    ['크리스마스 이벤트 기간 출석 3회 (12/31까지)', 'Check in 3 times during the Christmas event (until Dec 31)', 'クリスマスイベント期間中に3回出席（12/31まで）'],
+    ['크리스마스 배트 획득 완료', 'Christmas Bat earned', 'クリスマスバット獲得済み'], ['크리스마스 배트', 'Christmas Bat', 'クリスマスバット'],
+    ['크리스마스 이벤트', 'Christmas Event', 'クリスマスイベント'], ['오늘 마감', 'ends today', '今日まで'], ['일 남음', ' days left', '日のこり'],
+    [', 출석 ', ', check-ins ', '、出席 '], ['크리스마스 코인', 'Christmas coins', 'クリスマスコイン'], ['메리 크리스마스 홈런!', 'Merry Christmas Homer!', 'メリークリスマスホームラン！'],
   ]).map((x) => (x.length < 3 ? (jk++, LANG === 'ja' ? [x[0], JA[jk] != null ? JA[jk] : x[1]] : x) : LANG === 'ja' ? [x[0], x[2]] : x)).sort((a, b) => b[0].length - a[0].length);
   // JA 는 2칸짜리 항목(원래 480개) 순서와 짝. 3칸짜리(일본어 직접 포함) 항목은 어디에 끼워 넣어도 순서가 밀리지 않게 따로 센다
   const cache = new Map();

@@ -32,8 +32,13 @@
     season: { name: '개막 시즌 배트', g: 2, t: 'contact', t2: 'luck', how: '개막 이벤트 기간 출석 3회 (12/4까지)', until: Date.UTC(2026, 11, 4, 15, 0, 0) }, // 2026-12-05 00:00 KST 전까지
     app: { name: '앱 스타 배트', g: 3, t: 'power', t2: 'contact', how: '안드로이드 앱에서 처음 시작하면 선물' },
     beta: { name: '베타 개척자 배트', g: 4, t: 'power', t2: 'luck', how: '안드로이드 앱 베타 테스트 14일 참여' },
+    // 크리스마스 이벤트 (v0.19.7): 2026-12-22 00:00 KST 부터 2027-01-01 00:00 KST 전까지 출석 3회
+    xmas: { name: '크리스마스 배트', g: 2, t: 'luck', t2: 'power', how: '크리스마스 이벤트 기간 출석 3회 (12/31까지)', from: Date.UTC(2026, 11, 21, 15, 0, 0), until: Date.UTC(2026, 11, 31, 15, 0, 0) },
   };
-  const LIMITED_KEYS = ['boss', 'derby', 'season', 'app', 'beta'];
+  const LIMITED_KEYS = ['boss', 'derby', 'season', 'app', 'beta', 'xmas'];
+  const XMAS_ATT = 3;
+  // 크리스마스 코인 2배: 2026-12-24 00:00 KST 부터 12-26 00:00 KST 전까지
+  const XMAS_COIN_FROM = Date.UTC(2026, 11, 23, 15, 0, 0), XMAS_COIN_UNTIL = Date.UTC(2026, 11, 25, 15, 0, 0);
   const SEASON_END = LIMITED.season.until;
   // 한정 방망이를 지금 얻을 수 있는지: 데이터의 from(시작)·until(끝, 이 시각 전까지) 으로 판단. 둘 다 없으면 상시
   function limitedOn(k, now) { const L = LIMITED[k], t = now || Date.now(); return !!L && (L.from == null || t >= L.from) && (L.until == null || t < L.until); }
@@ -207,7 +212,7 @@
     if (hasT(b, 'luck')) coins *= 1.15;
     if (manual) coins *= 1.2;
     if (fever) coins *= 2;
-    coins *= honorMult(st) * dexCoin(st) * (isWeekend() ? 2 : 1);
+    coins *= honorMult(st) * dexCoin(st) * eventCoinMult();
     return { quality, d, hr, coins: Math.max(1, Math.round(coins)), special };
   }
 
@@ -487,6 +492,18 @@
 
   // ---------- 주말 이벤트 (한국 시간 토·일 코인 2배) ----------
   function isWeekend(now) { const d = new Date((now || Date.now()) + 9 * 3600e3).getUTCDay(); return d === 0 || d === 6; }
+  // ---------- 크리스마스 이벤트 ----------
+  function xmasOn(now) { return limitedOn('xmas', now); }
+  function xmasCoinDay(now) { const t = now || Date.now(); return t >= XMAS_COIN_FROM && t < XMAS_COIN_UNTIL; }
+  // 이벤트 코인 배율: 주말과 크리스마스가 겹쳐도 2배 (곱하지 않는다)
+  function eventCoinMult(now) { return isWeekend(now) || xmasCoinDay(now) ? 2 : 1; }
+  // 이벤트 마감까지 남은 날(오늘 포함, 한국 날짜 기준). 기간 밖이면 0
+  function xmasDaysLeft(now) {
+    const t = now || Date.now(); if (!xmasOn(t)) return 0;
+    const day = (x) => Math.floor((x + 9 * 3600e3) / 86400e3);
+    return day(LIMITED.xmas.until - 1) - day(t) + 1;
+  }
+  function xmasAttOf(st) { return Math.min(XMAS_ATT, (st && st.xmasAtt) || 0); }
 
   // ---------- 보스 투수 ----------
   const BOSSES = [
@@ -642,7 +659,11 @@
     if (!attCan(st, now)) return null;
     const r = grant(st, ATT[attDay(st)]);
     st.att.last = todayKey(now); st.att.n++;
-    if (seasonOn(now)) { st.seasonAtt = (st.seasonAtt || 0) + 1; if (st.seasonAtt >= 3) r.bat = grantLimited(st, 'season'); }
+    // 기간 한정 출석 방망이는 r.lim 에 따로 담는다 (출석 상자에서 나온 r.bat 을 덮지 않게)
+    const lim = [];
+    if (seasonOn(now)) { st.seasonAtt = (st.seasonAtt || 0) + 1; if (st.seasonAtt >= 3) lim.push(grantLimited(st, 'season')); }
+    if (xmasOn(now)) { st.xmasAtt = (st.xmasAtt || 0) + 1; if (st.xmasAtt >= XMAS_ATT) lim.push(grantLimited(st, 'xmas')); }
+    r.lim = lim.filter(Boolean);
     return r;
   }
   function dailyDone(st, m) { return (daily(st).c[m.id] || 0) >= m.goal; }
@@ -688,7 +709,7 @@
     equipped, fenceOf, coinMultOf, resistOf, honorMult, canRetire, honorGain, retire, fmtDist, OUT_START, RETIRE_AT, HONOR_PCT, perfectWindow, goodWindow, weakWindow, autoPerfect, rollAutoQuality, specialChance,
     hitResult, cycleTime, takeTime, expectedCPS, simAuto, genPitch, swingOutcome, autoDecide, hitBonus, callPitch, resetCount, eyeOf, eyeRate, ballChance, edgeDist, PITCH_T, homerunRate, tryEnhance, removeBat, bestBat, woodPrice, normalBoxPrice, buy,
     mergeCandidates, merge, sell, applyHit, moveStadium, offlineReward, fmt,
-    PITCH_TYPES, pitchTypesFor, BETA_REW, betaTick, betaCan, claimBeta, AD_LIMIT, adLeft, adUse, LIMITED, LIMITED_KEYS, DEX_TOTAL, DERBY_BAT_HR, DERBY_SEC, DERBY_BONUS, DERBY_BONUS_N, DERBY_BONUS_MAX, derbyMode, WEEK_REW, prevWeekKey, weekRewOf, grantWeek, hasT, batKey, traitName, traitShort, traitDesc, hasLimited, grantLimited, seasonOn, limitedOn, limitedOpenKeys, dexNormal, markDex, dexRows, dexCount, dexMult, dexCoin, isWeekend, BOSSES, BOSS_HR, BOSS_OUTS, PITCHERS, pitcherOf, avgKmh, bossOpen, bossReward, winBoss, DERBY_N, weekKey, DERBY_FREE, DERBY_AD, derbyLeft, derbyUse, derbyAdLeft, derbyAddAd, derbyCanRank, derbyScore, derbyReward,
+    PITCH_TYPES, pitchTypesFor, BETA_REW, betaTick, betaCan, claimBeta, AD_LIMIT, adLeft, adUse, LIMITED, LIMITED_KEYS, DEX_TOTAL, DERBY_BAT_HR, DERBY_SEC, DERBY_BONUS, DERBY_BONUS_N, DERBY_BONUS_MAX, derbyMode, WEEK_REW, prevWeekKey, weekRewOf, grantWeek, hasT, batKey, traitName, traitShort, traitDesc, hasLimited, grantLimited, seasonOn, limitedOn, limitedOpenKeys, dexNormal, markDex, dexRows, dexCount, dexMult, dexCoin, isWeekend, xmasOn, xmasCoinDay, eventCoinMult, xmasDaysLeft, xmasAttOf, XMAS_ATT, BOSSES, BOSS_HR, BOSS_OUTS, PITCHERS, pitcherOf, avgKmh, bossOpen, bossReward, winBoss, DERBY_N, weekKey, DERBY_FREE, DERBY_AD, derbyLeft, derbyUse, derbyAdLeft, derbyAddAd, derbyCanRank, derbyScore, derbyReward,
     todayKey, ATT, DAILY, DAILY_ALL, ACH, daily, bump, rewardText, grant, attCan, attDay, claimAtt, dailyDone, claimDaily, claimDailyAll, achReady, claimAch, claimableCount,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
