@@ -195,6 +195,13 @@
 - Play: 25 (0.19.5)는 검토 제출 전이었으므로 Alpha 새 버전 '26 (0.19.6)'로 대체. 출시 노트 ko/en/ja. 경고 2개(기존과 같은 종류). 업데이트 크기 489KB.
 - 12/17 회장님 "검토제출해"로 탭을 앞으로 띄워 검토 제출. publishing '검토 중인 변경사항', Alpha 트랙 '26 (0.19.6) 검토 중'(25 초안은 대체돼 목록에 없음).
 
+## 2026-12-21 앱 27 (0.19.7) - 크리스마스 이벤트 (베르 지시, 회장님 배포 OK 12/21 21:55)
+- 웹 v0.19.7(e91cadb): 한정 크리스마스 배트(출석 3회, 12/22~12/31 KST), sp_xmas 연출, 12/24~25 코인 2배, 타이틀 눈과 안내. 저장 형식·광고·밸런스 그대로.
+- `build-hrk-clean.sh 0875f05 27 0.19.7`로 깨끗한 사본 빌드. AAB 안 game.js VERSION 'v0.19.7 베타' 확인.
+- release AAB 14,916,244 B, 업로드 키 SHA-256 64:B0:EA…E7:ED. 보관 `/shared/게임/media/homerun-king/builds/homerun-king-0.19.7-vc27.aab`.
+- Play: 26 (0.19.6)은 검토 끝나 Alpha 활성(검토 중 변경 없음) 확인 후 Alpha 새 버전 '27 (0.19.7)' 저장. 출시 노트 ko/en/ja. 경고 2개(기존과 같은 종류). 업데이트 크기 695KB.
+- 12/21 22:1x 검토 제출(베르 지시 4번). publishing '변경사항 삭제' 버튼 + "검사가 성공적으로 완료되는 즉시 변경사항이 검토를 위해 전송됩니다" = 사전 검사 중, 끝나면 자동 검토 전송.
+
 ## 이 레포에서 빌드 (2026-12-03 정리)
 - 준비: JDK 21, Android SDK(compile/target 36, minSdk 24), Node. `cd app && npm ci` (node_modules는 레포에 없음). 처음이면 `npx cap sync android`.
 - 환경: 원래 맥은 build.sh가 /Users/bmpark/.aside/u/0/tools/env.sh 를 읽는다. 다른 기기는 `HRK_ENV=/경로/env.sh` 또는 JAVA_HOME, ANDROID_HOME 을 미리 설정.
